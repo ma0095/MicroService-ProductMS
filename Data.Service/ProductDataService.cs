@@ -1,6 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using ProductMS.Data.Contracts;
+using ProductMS.Data.Entities;
 using ProductMS.Data.Service.Contracts;
+using ProductMS.DTOs.Products;
 using ProductMS.Framework.Data;
 using ProductMS.Framework.Data.Services;
 using ProductMS.Framework.Extensions;
@@ -16,9 +19,17 @@ namespace ProductMS.Data.Service
     {
         private readonly IRepository<IProduct> _productRepo;
 
-        public ProductDataService(IUnitOfWork unitOfWork) : base(unitOfWork)
+
+        private readonly IDbContext _backupdbcontext;
+        private readonly IConfiguration _configuration;
+
+
+
+        public ProductDataService(IUnitOfWork unitOfWork, IDbContext dbContext, IConfiguration configuration) : base(unitOfWork)
         {
             _productRepo = unitOfWork.Repository<IProduct>();
+            _backupdbcontext = dbContext;
+            _configuration = configuration;
 
         }
 
@@ -82,5 +93,26 @@ namespace ProductMS.Data.Service
                 return new ActionStatus<IProduct>("DPC-EditProduct", ex);
             }
         }
+        public async Task<ActionStatus<List<IProduct>>> GetAllProducts()
+        {
+            try
+            {
+                List<Product> products = await Task.FromResult(_backupdbcontext.StoredQuery(_configuration.GetConnectionString("ProductDb"),
+                    "GetAllProducts").DataReaderMapToList<Product>());
+                List<IProduct> data = products.Cast<IProduct>().ToList();
+
+
+                if (data != null)
+                {
+                    return new ActionStatus<List<IProduct>>(true, data);
+                }
+                return new ActionStatus<List<IProduct>>(new ResponseVM("DPG0002"));
+            }
+            catch (Exception ex)
+            {
+                return new ActionStatus<List<IProduct>>("DPC-GetAllProducts", ex);
+            }
+        }
+               
     }
 }

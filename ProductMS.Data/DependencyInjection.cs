@@ -18,6 +18,7 @@ namespace ProductMS.Data
         public static IServiceCollection AddEntities(this IServiceCollection services)
         {
             services.AddScoped<DbContext, ProductMSContext>();
+            _ = services.AddScoped<IDbContext, OpenDbContext>();
             services.AddTransient<IUnitOfWork, UnitOfWork>();
 
             _ = services.AddTransient<IProduct, Product>();

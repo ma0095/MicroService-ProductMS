@@ -88,5 +88,30 @@ namespace ProductMS.Controllers
                 return StatusCode(500, new ActionStatus(new ResponseVM("CPEE001")));
             }
         }
+
+        // used stored procedure to get all products
+        [HttpGet]
+        [Route("GetAllProducts")]
+        public async Task<ActionResult> GetAllProducts()
+        {
+            try
+            {
+                ActionStatus<List<ProductDTO>> responsemodel = await _productService.GetAllProducts();
+                if (responsemodel)
+                {
+                    responsemodel.Response = new ResponseVM("CPG0001");
+                    return Ok(responsemodel);
+                }
+                else if (responsemodel.HasException)
+                {
+                    return StatusCode(500, new ActionStatus(new ResponseVM("CPGE001")));
+                }
+                return BadRequest(responsemodel);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ActionStatus(new ResponseVM("CPGE001")));
+            }
+        }
     }
 }

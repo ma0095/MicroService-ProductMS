@@ -101,5 +101,27 @@ namespace ProductMS.Business
                 return new ActionStatus<ProductDTO>("BPC-EditProduct", ex);
             }
         }
+        public async Task<ActionStatus<List<ProductDTO>>> GetAllProducts()
+        {
+            try
+            {
+                ActionStatus<List<IProduct>> products = await _productDataService.GetAllProducts();
+                if (products)
+                {
+                    List<ProductDTO> response = _productMapper.ToObjects(products.Result).ToList();
+                    return new ActionStatus<List<ProductDTO>>(true, response);
+                }
+                else if (products.HasException)
+                {
+                    return new ActionStatus<List<ProductDTO>>(new ResponseVM("BPGE001"));
+                }
+                return new ActionStatus<List<ProductDTO>>(products);
+            }
+            catch (Exception ex)
+            {
+                return new ActionStatus<List<ProductDTO>>("BPC-GetAllProducts", ex);
+            }
+        }
+             
     }
 }

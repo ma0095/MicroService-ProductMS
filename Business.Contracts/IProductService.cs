@@ -13,6 +13,7 @@ namespace ProductMS.Business.Contracts
     {
         Task<ActionStatus<ProductDTO>> CreateProduct(CreateProductRequestDTO dto);
         Task<ActionStatus<ProductDTO>> EditProduct(EditProductRequestDTO dto);
+        Task<ActionStatus<List<ProductDTO>>> GetAllProducts();
         Task<ActionStatus<ProductDTO>> GetProductById(long id);
     }
 }
